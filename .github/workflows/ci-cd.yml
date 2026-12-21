@@ -1,3 +1,4 @@
+
 name: Sweet Crumbs CI-CD
 
 on:
@@ -62,7 +63,9 @@ jobs:
         with:
           context: ./frontend
           push: true
-          tags: manal44/sweet-crumbs-frontend:latest
+          tags: |
+            manal44/sweet-crumbs-frontend:latest
+            manal44/sweet-crumbs-frontend:${{ github.sha }}
 
       - name: Build and push backend
         if: github.event_name == 'push'
@@ -71,7 +74,9 @@ jobs:
           context: .
           file: ./backend/Dockerfile
           push: true
-          tags: manal44/sweet-crumbs-backend:latest
+          tags: |
+            manal44/sweet-crumbs-backend:latest
+            manal44/sweet-crumbs-backend:${{ github.sha }}
 
       - name: Build and push database
         if: github.event_name == 'push'
@@ -79,8 +84,54 @@ jobs:
         with:
           context: ./database
           push: true
-          tags: manal44/sweet-crumbs-database:latest
+          tags: |
+            manal44/sweet-crumbs-database:latest
+            manal44/sweet-crumbs-database:${{ github.sha }}
 
       - name: Stop containers
         if: always()
         run: docker compose down
+
+  deploy-to-kubernetes:
+    needs: test-and-publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, macOS, X64]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Kubernetes connection
+        run: kubectl get nodes
+
+      - name: Apply Kubernetes configurations
+        run: |
+          kubectl apply -f k8s/database.yaml
+          kubectl apply -f k8s/backend.yaml
+          kubectl apply -f k8s/frontend.yaml
+
+      - name: Deploy latest Docker images
+        run: |
+          kubectl set image deployment/database \
+            mysql=manal44/sweet-crumbs-database:${GITHUB_SHA}
+
+          kubectl set image deployment/backend \
+            backend=manal44/sweet-crumbs-backend:${GITHUB_SHA}
+
+          kubectl set image deployment/frontend \
+            frontend=manal44/sweet-crumbs-frontend:${GITHUB_SHA}
+
+      - name: Wait for Kubernetes deployments
+        run: |
+          kubectl rollout status deployment/database --timeout=180s
+          kubectl rollout status deployment/backend --timeout=180s
+          kubectl rollout status deployment/frontend --timeout=180s
+
+      - name: Verify Kubernetes deployment
+        run: |
+          kubectl get deployments
+          kubectl get pods
+          kubectl get services
+
+          kubectl exec deployment/backend -- python -c \
+            "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:5000/health').read().decode())"
