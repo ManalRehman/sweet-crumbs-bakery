@@ -1,0 +1,54 @@
+services:
+  database:
+    build: ./database
+    image: sweet-crumbs-database:latest
+    container_name: bakery-database
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: bakery
+      MYSQL_USER: bakery_user
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - bakery_fresh_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: sweet-crumbs-backend:latest
+    container_name: bakery-backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_NAME: bakery
+      DB_USER: bakery_user
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    image: sweet-crumbs-frontend:latest
+    container_name: bakery-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  bakery_fresh_data:

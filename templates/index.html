@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sweet Crumbs | Bakery Management</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">🥐</span><div><strong>Sweet Crumbs</strong><small>BAKERY MANAGEMENT</small></div></div>
+    <nav><a href="#dashboard">▦ &nbsp; Dashboard</a><a href="#inventory">▤ &nbsp; Inventory</a><a href="#add-product">＋ &nbsp; Add Product</a></nav>
+    <div class="side-note">♡<p><em>Freshly baked.</em><br><em>Lovingly managed.</em></p><small>YOUR DAILY BAKERY COMPANION</small></div>
+  </aside>
+  <main>
+    <header><div><p class="eyebrow">YOUR BAKERY AT A GLANCE</p><h1>Good day, Baker! ☀️</h1><p>Here's what's happening in your bakery today.</p></div><span class="pill">🍰 Sweet Crumbs Bakery</span></header>
+    <section class="hero"><div><p class="eyebrow">FRESH FROM THE OVEN</p><h2>Made with love,<br>served with sweetness.</h2><p>Keep your inventory fresh and your bakery running smoothly.</p><a href="#inventory">View inventory →</a></div><div class="hero-art">🥐<span>✦ &nbsp; ✧ &nbsp; ✦</span></div></section>
+    <section id="dashboard" class="stats">
+      <article class="stat"><span>▤</span><p>Total Products</p><h2 id="total-products">0</h2><small>Different items in inventory</small></article>
+      <article class="stat"><span>✓</span><p>Units in Stock</p><h2 id="total-units">0</h2><small>Total available quantity</small></article>
+      <article class="stat"><span>!</span><p>Low Stock Items</p><h2 id="low-stock">0</h2><small>Products with 5 or fewer units</small></article>
+      <article class="stat"><span>₨</span><p>Inventory Value</p><h2 id="inventory-value">Rs. 0</h2><small>Price multiplied by quantity</small></article>
+    </section>
+    <section id="inventory" class="panel"><div class="section-head"><div><p class="eyebrow">BAKERY STOCK</p><h2>Product Inventory</h2></div><span class="live">● Live database</span></div><p id="count" class="muted">Loading products…</p><div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>PRICE</th><th>QUANTITY</th><th>STOCK STATUS</th><th></th></tr></thead><tbody id="product-rows"></tbody></table></div></section>
+    <section id="add-product" class="panel add-panel"><p class="eyebrow">GROW YOUR MENU</p><h2>Add a Product</h2><p class="muted">＋ Add a fresh item to your bakery inventory.</p><form id="add-form"><label>Product name<input name="name" required maxlength="100" placeholder="e.g. Cinnamon Roll"></label><div class="form-row"><label>Price (Rs.)<input name="price" type="number" min="0.01" step="0.01" required></label><label>Available quantity<input name="quantity" type="number" min="0" step="1" required></label></div><button type="submit">＋ &nbsp; Add to Inventory</button><p id="message" role="status"></p></form><div class="tip">💡 <strong>Stock tip</strong><br>Keep an eye on products with 5 or fewer units.</div></section>
+    <footer>🥐 Sweet Crumbs Bakery <span>Fresh bakes, better days. ♡</span></footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
