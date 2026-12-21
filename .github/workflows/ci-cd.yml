@@ -1,0 +1,86 @@
+name: Sweet Crumbs CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-publish:
+    runs-on: ubuntu-latest
+
+    env:
+      MYSQL_ROOT_PASSWORD: ci_root_password_123
+      MYSQL_PASSWORD: ci_app_password_123
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Selenium
+        run: pip install -r tests/requirements.txt
+
+      - name: Start bakery containers
+        run: docker compose up -d --build
+
+      - name: Wait for application
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://localhost:8080/health; then
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs
+          exit 1
+
+      - name: Run Selenium tests
+        env:
+          BASE_URL: http://localhost:8080
+        run: python -m unittest discover -s tests -p "test_selenium.py" -v
+
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        if: github.event_name == 'push'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push frontend
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: manal44/sweet-crumbs-frontend:latest
+
+      - name: Build and push backend
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./backend/Dockerfile
+          push: true
+          tags: manal44/sweet-crumbs-backend:latest
+
+      - name: Build and push database
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@v6
+        with:
+          context: ./database
+          push: true
+          tags: manal44/sweet-crumbs-database:latest
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down
