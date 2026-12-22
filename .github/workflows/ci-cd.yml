@@ -112,11 +112,6 @@ jobs:
       - name: Apply database configuration
         run: kubectl apply -f k8s/database.yaml
 
-      - name: Deploy latest database image
-        run: |
-          kubectl set image deployment/database \
-            mysql=manal44/sweet-crumbs-database:${GITHUB_SHA}
-
       - name: Wait for database rollout
         run: |
           kubectl rollout status deployment/database --timeout=300s
