@@ -121,22 +121,12 @@ jobs:
       - name: Apply backend configuration
         run: kubectl apply -f k8s/backend.yaml
 
-      - name: Deploy latest backend image
-        run: |
-          kubectl set image deployment/backend \
-            backend=manal44/sweet-crumbs-backend:${GITHUB_SHA}
-
       - name: Wait for backend rollout
         run: |
           kubectl rollout status deployment/backend --timeout=300s
 
       - name: Apply frontend configuration
         run: kubectl apply -f k8s/frontend.yaml
-
-      - name: Deploy latest frontend image
-        run: |
-          kubectl set image deployment/frontend \
-            frontend=manal44/sweet-crumbs-frontend:${GITHUB_SHA}
 
       - name: Wait for frontend rollout
         run: |
